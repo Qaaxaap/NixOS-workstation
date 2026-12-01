@@ -44,6 +44,8 @@
       maple-mono.NF-CN-unhinted
       nanum
     ];
+    # Steam 等 32 位应用需要 32 位字体缓存。
+    fontconfig.cache32Bit = true;
     fontconfig.defaultFonts = {
       sansSerif = [ "Noto Sans CJK SC" ];
       serif = [ "Noto Serif CJK SC" ];

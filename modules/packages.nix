@@ -26,7 +26,15 @@ in
   # ventoy 1.1.12 被标为 insecure。它只在本机做启动盘，风险可接受。
   nixpkgs.config.permittedInsecurePackages = [ "ventoy-1.1.12" ];
 
-  programs.steam.enable = true;
+  programs.steam = {
+    enable = true;
+    # Steam 跑在 32 位容器里，显式指定 CJK 字体，避免 UI 中文显示为方块。
+    fontPackages = with pkgs; [
+      noto-fonts-cjk-sans
+      noto-fonts-cjk-serif
+      wqy_zenhei
+    ];
+  };
   programs.dconf.enable = true;
 
   # 允许运行预编译的动态链接程序。VSCodium Remote 的 server 需要它。
@@ -110,9 +118,8 @@ in
     clash-party
     tailscale
 
-    # 游戏
-    steam
-    steam-run
+    # 游戏。steam 与 steam-run 由 programs.steam 模块安装，勿在此重复，
+    # 否则会用不含字体的裸包覆盖模块配置的版本。
     wine
     winetricks
 
