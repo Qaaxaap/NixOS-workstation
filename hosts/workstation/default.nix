@@ -20,6 +20,7 @@
     ../../modules/mihomo.nix
     ../../modules/openrgb.nix
     ../../modules/pr-agent.nix
+    ../../modules/llm.nix
   ];
 
   # 仓库内自打包的包。
