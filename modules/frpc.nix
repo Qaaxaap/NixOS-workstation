@@ -28,7 +28,7 @@ in
 
   # 三条隧道：SSH、MC 主服、Aeronautics 服。
   systemd.services = {
-    frpc-ssh = unit "ssh" "1208610";
+    frpc-ssh = unit "ssh" "1240050";
     frpc-mc = unit "mc" "1208618";
     frpc-aeronautics = unit "aeronautics" "1234928";
   };
