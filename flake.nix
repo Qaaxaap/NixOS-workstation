@@ -3,7 +3,7 @@
 
   inputs = {
     # stable 分支。qq 与 wechat 走仓库内自打包，不依赖 unstable。
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs = { self, nixpkgs, ... }:
