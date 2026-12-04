@@ -144,9 +144,6 @@ in
     qemu
     libguestfs
 
-    # 启动盘工具
-    ventoy
-
     # 输入法
     fcitx5
     fcitx5-gtk
