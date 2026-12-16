@@ -21,6 +21,10 @@
   libssh2,
   libGL,
   libuuid,
+  libx11,
+  libxcb,
+  libxext,
+  zlib,
   nss,
   libxdamage,
   systemd,
@@ -54,6 +58,10 @@ stdenv.mkDerivation {
     libgcrypt
     libkrb5
     libgbm
+    libx11
+    libxcb
+    libxext
+    zlib
     nss
     libxdamage
   ];
@@ -76,6 +84,9 @@ stdenv.mkDerivation {
       --replace-fail "/opt/QQ/qq" "$out/bin/qq" \
       --replace-fail "/usr/share" "$out/share"
 
+    # QQ 会把新版本热更新到 ~/.config/QQ/versions，其中的原生模块不在 store 里，
+    # autoPatchelf 的 rpath 覆盖不到。这里把 wrapper.node / libvips 需要的库显式带上，
+    # 否则热更新后模块加载失败，登录窗口会渲染出来但完全不响应鼠标点击。
     makeShellWrapper $out/opt/QQ/qq $out/bin/qq \
       --prefix XDG_DATA_DIRS : "$GSETTINGS_SCHEMAS_PATH" \
       --prefix LD_PRELOAD : "${lib.makeLibraryPath [ libssh2 ]}/libssh2.so.1" \
@@ -83,8 +94,13 @@ stdenv.mkDerivation {
         lib.makeLibraryPath [
           libGL
           libuuid
+          libx11
+          libxcb
+          libxext
+          zlib
+          libkrb5
         ]
-      }" \
+      }:${lib.getLib stdenv.cc.cc}/lib:${stdenv.cc.cc.libgcc}/lib" \
       --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations --enable-wayland-ime=true --wayland-text-input-version=3}}" \
       "''${gappsWrapperArgs[@]}"
 
