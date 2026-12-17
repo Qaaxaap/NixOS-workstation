@@ -1,4 +1,4 @@
- { config, pkgs, lib, ... }:
+ { config, pkgs, lib, polystrataRuntime, ... }:
 
 # 本地大模型服务，每个模型一个 systemd 服务，手动启动（GPU 只有一张，同一时间只跑一个）。
 #   systemctl start llama-qwen        # llama.cpp 模型
@@ -53,7 +53,20 @@ let
   allUnits = [ "polystrata-clover" "polystrata-qwen38" ]
     ++ lib.mapAttrsToList (n: _: "llama-${n}") llamaModels;
 
-  modelService = { name, desc, execStart }: {
+  # PolyStrata 引擎的 ELF 解释器与 RUNPATH 指向项目 flake 锁定的 nixpkgs 里的
+  # glibc、gcc 和 CUDA 13.0。系统闭包必须引用这些路径，否则 nh clean 会把它们当
+  # 无用路径回收，引擎随即启动失败。LD_LIBRARY_PATH 补上 CUDA 运行时库；
+  # POLYSTRATA_RUNTIME 仅用于引用路径，防止 GC 回收。驱动库来自系统驱动。
+  polystrataEnv = [
+    "HOME=/home/Qaaxaap"
+    "LD_LIBRARY_PATH=${polystrataRuntime.cuda}/lib:/run/opengl-driver/lib"
+    "POLYSTRATA_RUNTIME=${polystrataRuntime.glibc}:${polystrataRuntime.gccLib}:${polystrataRuntime.backendGccLib}"
+  ];
+
+  modelService = { name, desc, execStart, environment ? [
+      "HOME=/home/Qaaxaap"
+      "LD_LIBRARY_PATH=/run/opengl-driver/lib"
+    ] }: {
     description = desc;
     wantedBy = [ ];
     after = [ "network.target" ];
@@ -62,10 +75,7 @@ let
       User = "Qaaxaap";
       WorkingDirectory = projectDir;
       ExecStart = execStart;
-      Environment = [
-        "HOME=/home/Qaaxaap"
-        "LD_LIBRARY_PATH=/run/opengl-driver/lib"
-      ];
+      Environment = environment;
       Restart = "on-failure";
       RestartSec = 10;
       OOMScoreAdjust = -500;
@@ -92,6 +102,7 @@ in
       polystrata-clover = modelService {
         name = "polystrata-clover";
         desc = "PolyStrata: Clover-35B-A3B-Preview APEX-I-NANOPLUS";
+        environment = polystrataEnv;
         execStart = "${projectDir}/.venv/bin/python ${projectDir}/serve/server.py"
           + " --engine strata"
           + " --config ${projectDir}/strata-clover-apex-i-nanoplus.json"
@@ -100,6 +111,7 @@ in
       polystrata-qwen38 = modelService {
         name = "polystrata-qwen38";
         desc = "PolyStrata: Qwen3.8-Flash-Next Q2_0";
+        environment = polystrataEnv;
         execStart = "${projectDir}/.venv/bin/python ${projectDir}/serve/server.py"
           + " --engine strata"
           + " --config ${projectDir}/strata-q2_0.json"
