@@ -21,6 +21,7 @@
     ../../modules/openrgb.nix
     ../../modules/pr-agent.nix
     ../../modules/llm.nix
+    ../../modules/comfyui.nix
   ];
 
   # 仓库内自打包的包。
@@ -39,6 +40,19 @@
       cudaPackages = prev.cudaPackages.overrideScope (cudaFinal: cudaPrev: {
         libnvshmem = final.callPackage ../../pkgs/libnvshmem-bin.nix { };
       });
+
+      # ComfyUI 默认依赖源码编译的 torch。系统已有 torch-bin 的 CUDA wheel，
+      # 用 python 包集覆盖把 torch/torchvision 指向二进制版，避免编译 torch。
+      comfyui =
+        let
+          comfyPython = final.python3.override {
+            packageOverrides = self: super: {
+              torch = self.torch-bin;
+              torchvision = self.torchvision-bin;
+            };
+          };
+        in
+        prev.comfyui.override { python3 = comfyPython; };
     })
   ];
 

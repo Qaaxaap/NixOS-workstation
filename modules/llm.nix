@@ -50,7 +50,7 @@ let
     };
   };
 
-  allUnits = [ "polystrata-clover" "polystrata-qwen38" ]
+  allUnits = [ "comfyui" "polystrata-clover" "polystrata-qwen38" ]
     ++ lib.mapAttrsToList (n: _: "llama-${n}") llamaModels;
 
   # PolyStrata 引擎的 ELF 解释器与 RUNPATH 指向项目 flake 锁定的 nixpkgs 里的
@@ -116,6 +116,10 @@ in
           + " --engine strata"
           + " --config ${projectDir}/strata-q2_0.json"
           + " --port 8080";
+      };
+      # comfyui 的 service 定义在 modules/comfyui.nix，这里只合并 Conflicts。
+      comfyui = {
+        unitConfig.Conflicts = map (u: "${u}.service") (lib.filter (u: u != "comfyui") allUnits);
       };
     };
 }
